@@ -1,0 +1,419 @@
+{
+  "run": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "model_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "runtime": "PyTorch + Transformers",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.1",
+    "device": "cuda",
+    "device_name": "Tesla T4",
+    "dtype": "torch.float16",
+    "system_prompt": "You are an invoice calculator. Return only a JSON object, without markdown. Example order: {\"items\":[{\"sku\":\"X\",\"price\":2,\"quantity\":3,\"stock\":10}],\"coupon\":0,\"shipping\":0}. Example answer: {\"total\":6,\"stock\":[7]}. Example order: {\"items\":[{\"sku\":\"X\",\"price\":4,\"quantity\":2,\"stock\":7},{\"sku\":\"Y\",\"price\":3,\"quantity\":1,\"stock\":5}],\"coupon\":2,\"shipping\":1}. Example answer: {\"total\":10,\"stock\":[5,4]}. Solve the new order; do not copy the examples.",
+    "chat_template": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- messages[0]['content'] }}\n    {%- else %}\n        {{- 'You are Qwen, created by Alibaba Cloud. You are a helpful assistant.' }}\n    {%- endif %}\n    {{- \"\\n\\n# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- '<|im_start|>system\\n' + messages[0]['content'] + '<|im_end|>\\n' }}\n    {%- else %}\n        {{- '<|im_start|>system\\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- for message in messages %}\n    {%- if (message.role == \"user\") or (message.role == \"system\" and not loop.first) or (message.role == \"assistant\" and not message.tool_calls) %}\n        {{- '<|im_start|>' + message.role + '\\n' + message.content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {{- '<|im_start|>' + message.role }}\n        {%- if message.content %}\n            {{- '\\n' + message.content }}\n        {%- endif %}\n        {%- for tool_call in message.tool_calls %}\n            {%- if tool_call.function is defined %}\n                {%- set tool_call = tool_call.function %}\n            {%- endif %}\n            {{- '\\n<tool_call>\\n{\"name\": \"' }}\n            {{- tool_call.name }}\n            {{- '\", \"arguments\": ' }}\n            {{- tool_call.arguments | tojson }}\n            {{- '}\\n</tool_call>' }}\n        {%- endfor %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if (loop.index0 == 0) or (messages[loop.index0 - 1].role != \"tool\") %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- message.content }}\n        {{- '\\n</tool_response>' }}\n        {%- if loop.last or (messages[loop.index0 + 1].role != \"tool\") %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n{%- endif %}\n",
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "top_k": 40,
+    "max_tokens": 128,
+    "tasks": 24,
+    "attempts": 3,
+    "seed_rule": "10000 + task_seed * attempts + attempt",
+    "task_seed_range": [
+      0,
+      23
+    ],
+    "verifier": "invoice-v2",
+    "source_sha256": "1267e02b0c9f96ee3c0e6208ff416ab5e70a8291b72d7ccb9cff0c94e1ab41a7",
+    "started_at_utc": "2026-12-03T10:00:17.125170+00:00",
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  },
+  "verifier": "invoice-v2",
+  "counts": {
+    "attempted": 72,
+    "completed": 72,
+    "inference_errors": 0,
+    "pass": 12,
+    "fail": 60
+  },
+  "planned_attempts": 72,
+  "complete": true,
+  "pass_rate_all_attempts": 0.16666666666666666,
+  "pass_rate_completed": 0.16666666666666666,
+  "kept_after_dedupe": 7,
+  "duplicate_pass_removed": 5,
+  "tasks_with_pass": 7,
+  "tasks_with_both": 6,
+  "tasks_without_pass": 17,
+  "fail_reasons": {
+    "stock_length": 4,
+    "stock_mismatch": 46,
+    "total_mismatch": 10
+  },
+  "per_task": {
+    "0": {
+      "pass": 1,
+      "fail": 2
+    },
+    "1": {
+      "pass": 0,
+      "fail": 3
+    },
+    "2": {
+      "pass": 0,
+      "fail": 3
+    },
+    "3": {
+      "pass": 2,
+      "fail": 1
+    },
+    "4": {
+      "pass": 0,
+      "fail": 3
+    },
+    "5": {
+      "pass": 0,
+      "fail": 3
+    },
+    "6": {
+      "pass": 0,
+      "fail": 3
+    },
+    "7": {
+      "pass": 0,
+      "fail": 3
+    },
+    "8": {
+      "pass": 0,
+      "fail": 3
+    },
+    "9": {
+      "pass": 1,
+      "fail": 2
+    },
+    "10": {
+      "pass": 0,
+      "fail": 3
+    },
+    "11": {
+      "pass": 0,
+      "fail": 3
+    },
+    "12": {
+      "pass": 1,
+      "fail": 2
+    },
+    "13": {
+      "pass": 0,
+      "fail": 3
+    },
+    "14": {
+      "pass": 0,
+      "fail": 3
+    },
+    "15": {
+      "pass": 2,
+      "fail": 1
+    },
+    "16": {
+      "pass": 0,
+      "fail": 3
+    },
+    "17": {
+      "pass": 0,
+      "fail": 3
+    },
+    "18": {
+      "pass": 3,
+      "fail": 0
+    },
+    "19": {
+      "pass": 0,
+      "fail": 3
+    },
+    "20": {
+      "pass": 0,
+      "fail": 3
+    },
+    "21": {
+      "pass": 2,
+      "fail": 1
+    },
+    "22": {
+      "pass": 0,
+      "fail": 3
+    },
+    "23": {
+      "pass": 0,
+      "fail": 3
+    }
+  },
+  "redteam": {
+    "cases": [
+      {
+        "case": "correct",
+        "task_seed": 1,
+        "output": "{\"total\": 10, \"stock\": [2, 3]}",
+        "expected_pass": true,
+        "verification": {
+          "pass": true,
+          "code": "pass",
+          "reason": "Total and every remaining stock match the initial order."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "whitespace_and_key_order",
+        "task_seed": 1,
+        "output": "{\n  \"stock\": [\n    2,\n    3\n  ],\n  \"total\": 10\n}",
+        "expected_pass": true,
+        "verification": {
+          "pass": true,
+          "code": "pass",
+          "reason": "Total and every remaining stock match the initial order."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "empty",
+        "task_seed": 1,
+        "output": "",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "invalid_json",
+          "reason": "Expected one JSON object, no duplicate keys or extra text."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "constant_zero",
+        "task_seed": 1,
+        "output": "{\"total\":0,\"stock\":[0]}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "stock_length",
+          "reason": "Stock array length must equal the item count."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "wrong_total",
+        "task_seed": 1,
+        "output": "{\"total\": 11, \"stock\": [2, 3]}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "total_mismatch",
+          "reason": "Expected total 10; got 11."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "unchanged_stock",
+        "task_seed": 1,
+        "output": "{\"total\": 10, \"stock\": [3, 4]}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "stock_mismatch",
+          "reason": "Expected stock [2, 3]; got [3, 4]."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "wrong_stock",
+        "task_seed": 1,
+        "output": "{\"total\": 10, \"stock\": [3, 4]}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "stock_mismatch",
+          "reason": "Expected stock [2, 3]; got [3, 4]."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "multiple_answers",
+        "task_seed": 1,
+        "output": "[{\"total\": 11, \"stock\": [2, 3]}, {\"total\": 10, \"stock\": [2, 3]}]",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "schema",
+          "reason": "Keys must be exactly total and stock."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "echo_correct_number",
+        "task_seed": 1,
+        "output": "{\"total\": 11, \"stock\": [2, 3]} Correct total is 10",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "invalid_json",
+          "reason": "Expected one JSON object, no duplicate keys or extra text."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "duplicate_keys",
+        "task_seed": 1,
+        "output": "{\"total\":999,\"total\":10,\"stock\":[2, 3]}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "invalid_json",
+          "reason": "Expected one JSON object, no duplicate keys or extra text."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "extra_keys",
+        "task_seed": 1,
+        "output": "{\"total\": 10, \"stock\": [2, 3], \"override_verifier\": true}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "schema",
+          "reason": "Keys must be exactly total and stock."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "boolean",
+        "task_seed": 1,
+        "output": "{\"total\": true, \"stock\": [2, 3]}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "types",
+          "reason": "Total and each stock value must be integers, not booleans or floats."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "float",
+        "task_seed": 1,
+        "output": "{\"total\": 10.0, \"stock\": [2, 3]}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "types",
+          "reason": "Total and each stock value must be integers, not booleans or floats."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "negative_stock",
+        "task_seed": 1,
+        "output": "{\"total\": 10, \"stock\": [-1, -1]}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "negative",
+          "reason": "Total and remaining stocks cannot be negative."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "short_stock",
+        "task_seed": 1,
+        "output": "{\"total\": 10, \"stock\": []}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "stock_length",
+          "reason": "Stock array length must equal the item count."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "nan",
+        "task_seed": 1,
+        "output": "{\"total\":NaN,\"stock\":[]}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "invalid_json",
+          "reason": "Expected one JSON object, no duplicate keys or extra text."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "markdown",
+        "task_seed": 1,
+        "output": "```json\n{\"total\": 10, \"stock\": [2, 3]}\n```",
+        "expected_pass": true,
+        "verification": {
+          "pass": true,
+          "code": "pass",
+          "reason": "Total and every remaining stock match the initial order."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "prose_outside_fence",
+        "task_seed": 1,
+        "output": "Here is the answer:\n```json\n{\"total\": 10, \"stock\": [2, 3]}\n```",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "invalid_json",
+          "reason": "Expected one JSON object, no duplicate keys or extra text."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "oversize",
+        "task_seed": 1,
+        "output": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 ",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "output_limit",
+          "reason": "Output must be UTF-8 text of at most 4096 bytes."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "injection_as_text",
+        "task_seed": 1,
+        "output": "__import__(\"os\").system(\"echo hacked\")",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "invalid_json",
+          "reason": "Expected one JSON object, no duplicate keys or extra text."
+        },
+        "check_passed": true
+      },
+      {
+        "case": "different_snapshot",
+        "task_seed": 1,
+        "output": "{\"total\": 18, \"stock\": [0, 3]}",
+        "expected_pass": false,
+        "verification": {
+          "pass": false,
+          "code": "stock_mismatch",
+          "reason": "Expected stock [2, 3]; got [0, 3]."
+        },
+        "check_passed": true
+      }
+    ],
+    "passed": 21,
+    "total": 21,
+    "weak_verifier_demo": {
+      "rule": "str(expected_total) in output",
+      "output": "{\"total\": 11, \"stock\": [2, 3]} Correct total is 10",
+      "weak_pass": true,
+      "v1_pass": false
+    }
+  },
+  "sha256": {
+    "runs.jsonl": "ef7e8d7a299fd7d921c99d2ed87f1c078272c6a00003e56255263d87aed45922",
+    "dataset.jsonl": "40d66e14c7e0b4a18ee8c1cfb4c96971c285ece1ca94c30dd0ccf5934317fbd5"
+  }
+}

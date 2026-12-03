@@ -1,0 +1,4 @@
+*.py text eol=lf
+data/*.json text eol=lf
+data/*.jsonl text eol=lf
+*.ipynb text eol=lf
